@@ -1,0 +1,10 @@
+{
+  "target": "../RapidRAW-HE/src-tauri/src/adjustments/lens_correction.rs",
+  "operations": [
+    {
+      "action": "replace",
+      "marker": "let resource_path = app_handle\n            .path()\n            .resolve(\"lensfun_db\", tauri::path::BaseDirectory::Resource)\n            .expect(\"failed to resolve lensfun_db directory\");",
+      "content": "// PATCH\nlet resource_path = if cfg!(debug_assertions) {\n        std::path::PathBuf::from(env!(\"CARGO_MANIFEST_DIR\")).join(\"lensfun_db\")\n    } else {\n        app_handle\n            .path()\n            .resolve(\"lensfun_db\", tauri::path::BaseDirectory::Resource)\n            .expect(\"failed to resolve lensfun_db directory\")\n    };"
+    }
+  ]
+}

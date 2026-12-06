@@ -1,0 +1,10 @@
+{
+  "target": "../RapidRAW-HE/src/components/panel/MainLibrary.tsx",
+  "operations": [
+    {
+      "action": "replace",
+      "marker": "                            {t('library.splash.contribute')}\n                          </a>\n                        </p>",
+      "content": "                            {t('library.splash.contribute')}\n                          </a>\n                        </p>\n                        <p className=\"opacity-80\">with Nikon NEF HE/HE★ support</p>"
+    }
+  ]
+}

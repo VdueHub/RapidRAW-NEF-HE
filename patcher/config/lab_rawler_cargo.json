@@ -1,0 +1,15 @@
+{
+  "target": "../DngLab-HE/rawler/Cargo.toml",
+  "operations": [
+    {
+      "action": "replace",
+      "marker": "[features]",
+      "content": "[features]\nnikon-he = []\n"
+    },
+    {
+      "action": "replace",
+      "marker": "[build-dependencies]",
+      "content": "[build-dependencies]\ncc = \"1\"\n"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "target": "../RapidRAW-HE/src-tauri/tauri.linux.conf.json",
+  "operations": [
+    {
+      "action": "insert",
+      "marker": "\"bundle\": {",
+      "content": "\"resources\": {\n      \"resources\": \"resources\",\n      \"lensfun_db\": \"lensfun_db\"\n    },"
+    }
+  ]
+}

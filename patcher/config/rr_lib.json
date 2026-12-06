@@ -1,0 +1,10 @@
+{
+  "target": "../RapidRAW-HE/src-tauri/src/lib.rs",
+  "operations": [
+    {
+      "action": "replace",
+      "marker": "let resource_path = app_handle\n                        .path()\n                        .resolve(\"resources\", tauri::path::BaseDirectory::Resource)\n                        .expect(\"failed to resolve resource directory\");",
+      "content": "// PATCH\nlet resource_path = if cfg!(debug_assertions) {\n        std::path::PathBuf::from(env!(\"CARGO_MANIFEST_DIR\"))\n            .join(\"resources\")\n    } else {\n        app_handle\n            .path()\n            .resolve(\"resources\", tauri::path::BaseDirectory::Resource)\n            .expect(\"failed to resolve resource directory\")\n    };"
+    }
+  ]
+}

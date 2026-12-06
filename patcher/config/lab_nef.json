@@ -1,0 +1,44 @@
+{
+  "target": "../DngLab-HE/rawler/src/decoders/nef.rs",
+  "operations": [
+    {
+      "action": "insert",
+      "content": "// PATCH\n#[path = \"nefmod.rs\"]\nmod nefmod;\n"
+    },
+    {
+      "action": "replace",
+      "marker": "let height = fetch_tiff_tag!(raw, TiffCommonTag::ImageLength).force_usize(0);",
+      "content": "//PATCH\nlet mut height = fetch_tiff_tag!(raw, TiffCommonTag::ImageLength).force_usize(0);"
+    },
+    {
+      "action": "delete",
+      "marker": "if matches!(nef_compression, Some(NefCompression::HighEfficency)) || matches!(nef_compression, Some(NefCompression::HighEfficencyStar)) {\n      return Err(decoder_error!(\"NEF compression {:?} is not supported\", nef_compression));\n    }",
+      "content": ""
+    },
+    {
+      "action": "replace",
+      "marker": "debug!(\"TIFF compression flag: {}, NEF compression mode: {:?}\", compression, nef_compression);",
+      "content": "// PATCH\ndebug!(\"TIFF compression flag: {}, NEF compression mode: {:?}\", compression, nef_compression);\n    let is_nikon_he = matches!(\n      nef_compression,\n      Some(NefCompression::HighEfficency | NefCompression::HighEfficencyStar)\n    );\n\n    if is_nikon_he {\n      cpp = 1;\n    }\n\n    #[cfg(not(feature = \"jpegxs\"))]\n    if !cfg!(feature = \"nikon-he\") && is_nikon_he {\n      return Err(decoder_error!(\n        \"NEF compression {:?} is not supported\",\n        nef_compression\n      ));\n    }"
+    },
+    {
+      "action": "replace",
+      "marker": "let image = if camera.model == \"NIKON D100\" {",
+      "content": "// PATCH\nlet image = if is_nikon_he {\n      #[cfg(feature = \"nikon-he\")]\n      {\n        if dummy {\n          PixU16::new_uninit(width, height)\n        } else {\n          let (pixels, decoded_width, decoded_height) =\n          nefmod::decode_nikon_he_bridge(file.buf()).map_err(|code| {\n            RawlerError::decoder_failed(format!(\n              \"LibRaw Nikon HE/HE* decoding failed with error code {}\",\n              code\n            ))\n          })?;\n\n          width = decoded_width as usize;\n          height = decoded_height as usize;\n\n          #[cfg(debug_assertions)]\n          eprintln!(\n            \"[Nikon HE] Passing decoded image to Rawler: width={}, height={}, pixel_count={}\",\n            width,\n            height,\n            pixels.len()\n          );\n\n          PixU16::new_with(pixels, width, height)\n        }\n      }\n\n      #[cfg(not(feature = \"nikon-he\"))]\n      {\n        return Err(decoder_error!(\n          \"Nikon HE/HE* decoding requires the nikon-he feature\"\n        ));\n      }\n    } else if camera.model == \"NIKON D100\" {"
+    },
+    {
+      "action": "replace",
+      "marker": "let src = if rows_per_strip == height {\n      file.subview_padded(offset as u64, size as u64)?\n    } else {\n      let full_size: u64 = match fetch_tiff_tag!(raw, TiffCommonTag::StripByteCounts) {\n        Value::Long(data) => data.iter().map(|&count| count as u64).sum(),\n        _ => {\n          return Err(RawlerError::decoder_failed(\"StripByteCounts is not of type LONG\"));\n        }\n      };\n      file.subview_padded(offset as u64, full_size)?\n    };",
+      "content": "// PATCH\nlet src = if is_nikon_he || dummy {\n      PaddedBuf::new_owned(Vec::new(), 0)\n    } else if rows_per_strip == height {\n      file.subview_padded(offset as u64, size as u64)?\n    } else {\n      let full_size: u32 = match fetch_tiff_tag!(raw, TiffCommonTag::StripByteCounts) {\n        Value::Long(data) => data.iter().copied().sum(),\n        _ => {\n          return Err(decoder_error!(\"StripByteCounts is not of type LONG\"));\n        }\n      };\n      file.subview_padded(offset as u64, full_size as u64)?\n    };"
+    },
+    {
+      "action": "copy",
+      "source": "ext/nefmod.rs",
+      "target": "../DngLab-HE/rawler/src/decoders/nefmod.rs"
+    },
+    {
+      "action": "copy",
+      "source": "ext/nikon_he_bridge.cpp",
+      "target": "../DngLab-HE/rawler/src/decoders/nikon_he_bridge.cpp"
+    }
+  ]
+}

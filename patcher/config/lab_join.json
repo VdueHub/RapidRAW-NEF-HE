@@ -1,0 +1,14 @@
+{
+  "target": "../DngLab-HE/rawler/data/join.rs",
+  "operations": [
+    {
+      "action": "replace",
+      "marker": "join_lenses();",
+      "content": "// PATCH\njoin_lenses();\n  build_libraw_he();"
+    },
+    {
+      "action": "append",
+      "content": "\n// PATCH\nfn build_libraw_he() {\n  println!(\"cargo:rerun-if-env-changed=LIBRAW_HE_PREFIX\");\n  use std::env;\n  use std::path::PathBuf;\n\n  let prefix = match env::var(\"LIBRAW_HE_PREFIX\") {\n    Ok(value) => PathBuf::from(value),\n    Err(_) => {\n      println!(\"cargo:warning=LIBRAW_HE_PREFIX is not set; skipping Nikon HE bridge\");\n      return;\n    }\n  };\n\n  let include = prefix.join(\"include\");\n  let lib = prefix.join(\"lib\");\n\n  cc::Build::new()\n    .cpp(true)\n    .file(\"src/decoders/nikon_he_bridge.cpp\")\n    .include(&include)\n    .flag_if_supported(\"-std=c++17\")\n    .compile(\"nikon_he_bridge\");\n\n  println!(\"cargo:rustc-link-search=native={}\", lib.display());\n  println!(\"cargo:rustc-link-lib=dylib=raw\");\n}\n"
+    }
+  ]
+}
