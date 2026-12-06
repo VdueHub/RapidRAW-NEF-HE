@@ -32,7 +32,7 @@ The following tools are required:
 In the terminal, change into your working directory. Then execute:
 
 ```bash
-git clone <REPOSITORY-URL>
+git clone https://github.com/VdueHub/RapidRAW-NEF-HE.git
 ```
 
 The following folder structure will be established:
@@ -171,6 +171,8 @@ src-tauri/target/release/bundle/dmg/
 ### Windows
 
 To follow.
+
+
 
 ## Disclaimer
 
