@@ -4,7 +4,7 @@
     {
       "action": "replace",
       "marker": "rawler = { git = \"https://github.com/dnglab/dnglab.git\", rev = \"e3f7cded75f550efe4432ec99080464952d5bb16\" }",
-      "content": "rawler = { path = \"../../DngLab-HE/rawler\" }"
+      "content": "rawler = { path = \"../../DngLab-HE/rawler\", features = [\"nikon-he\"] }"
     }
   ]
 }
